@@ -1,0 +1,44 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guilherme | Agendamento</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101010;color:#f5f1e8;font:16px system-ui}header{text-align:center;padding:28px 15px;border-bottom:1px solid #343434;background:#171717}.mark{color:#c9a45c;letter-spacing:4px;font-size:12px}.brand{font-size:28px;letter-spacing:1px;margin:5px}.muted{color:#aaa;font-size:13px}main{max-width:780px;margin:24px auto;padding:0 14px;display:grid;gap:18px}.panel{background:#1b1b1b;border:1px solid #333;border-radius:14px;padding:20px}h2{font-size:18px;color:#c9a45c;margin:0 0 14px}label{display:block;color:#ccc;font-size:13px;margin:12px 0 6px}input,select{width:100%;padding:12px;border:1px solid #454545;border-radius:8px;background:#101010;color:#fff;font:inherit}button{border:0;border-radius:8px;background:#c9a45c;color:#15110a;font-weight:700;padding:12px;width:100%;margin-top:15px;cursor:pointer}.services{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.service{border:1px solid #393939;border-radius:9px;padding:12px;background:#151515}.service b{display:block}.price{color:#c9a45c;font-weight:700}.appointment{border-top:1px solid #333;padding:12px 0}.small{font-size:12px;color:#aaa}.alert{padding:12px;border:1px solid #5b4a2a;border-radius:8px;color:#e4cf9e;font-size:13px;margin-top:12px}@media(max-width:540px){.services{grid-template-columns:1fr}.brand{font-size:24px}}
+.portrait{max-width:780px;margin:20px auto 0;padding:0 14px;position:relative}.portrait img{display:block;width:100%;max-height:440px;object-fit:cover;object-position:center 42%;border-radius:14px;border:1px solid #353535}.portrait-caption{position:absolute;left:28px;bottom:25px;padding:12px 16px;background:rgba(12,12,12,.78);border:1px solid rgba(201,164,92,.45);border-radius:9px;backdrop-filter:blur(5px)}.portrait-caption strong{display:block;color:#c9a45c;font-size:18px}.portrait-caption span{display:block;color:#eee;font-size:12px;margin-top:3px}@media(max-width:540px){.portrait{margin-top:14px}.portrait img{max-height:330px}.portrait-caption{left:24px;bottom:24px}}
+</style></head><body>
+<header><div class="mark">AGENDA ONLINE</div><div class="brand">GUILHERME</div><div class="muted">Barbearia · Agendamento</div></header>
+
+<section class="portrait" aria-label="Foto profissional do barbeiro Guilherme"><img src="guilherme-barber-portrait.png" alt="Guilherme em uma barbearia, segurando sua tesoura profissional"><div class="portrait-caption"><strong>Guilherme</strong><span>Barbeiro · Atendimento com hora marcada</span></div></section>
+<main>
+<section class="panel"><h2>Serviços e valores</h2><div class="services">
+<div class="service"><b>Cabelo</b><span class="price">R$ 40,00</span></div>
+<div class="service"><b>Barba</b><span class="price">R$ 30,00</span></div>
+<div class="service"><b>Sobrancelha</b><span class="price">R$ 20,00</span></div>
+<div class="service"><b>Cabelo + Barba</b><span class="price">R$ 60,00</span></div>
+</div></section>
+<section class="panel"><h2>Solicitar agendamento</h2><form id="booking">
+<label>Seu nome</label><input id="name" required maxlength="80" placeholder="Nome completo">
+<label>WhatsApp</label><input id="phone" type="tel" required placeholder="DDD + telefone">
+<label>Serviço</label><select id="service" required><option value="">Escolha o serviço</option><option value="Cabelo|40">Cabelo — R$ 40,00</option><option value="Barba|30">Barba — R$ 30,00</option><option value="Sobrancelha|20">Sobrancelha — R$ 20,00</option><option value="Cabelo + Barba|60">Cabelo + Barba — R$ 60,00</option></select>
+<label>Data desejada</label><input id="date" type="date" required>
+<label>Horário disponível (18h30 às 22h)</label><select id="time" required><option value="">Escolha o horário</option></select>
+<button>Enviar pedido de agendamento</button></form>
+<div class="alert" id="notice">Ao enviar, o WhatsApp será aberto com os dados do pedido. Para concluir, toque em ENVIAR no WhatsApp. O horário só fica confirmado após sua resposta.</div></section>
+<section class="panel"><h2>Pedidos registrados neste aparelho</h2><div id="list" class="small">Nenhum pedido ainda.</div><button id="export" type="button">Exportar pedidos (CSV)</button></section>
+</main>
+<script>
+const K='guilherme_booking_v2';let arr=JSON.parse(localStorage.getItem(K)||'[]');const $=x=>document.getElementById(x);
+const now=new Date(),local=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);$('date').min=local;
+function durationFor(service){return service==='Cabelo + Barba'?60:30}
+function fillTimes(){
+ const selected=$('service').value;const timeSelect=$('time');timeSelect.innerHTML='<option value="">Escolha o horário</option>';
+ if(!selected)return;
+ const duration=durationFor(selected.split('|')[0]);
+ for(let mins=18*60+30;mins+duration<=22*60;mins+=30){
+  const hh=String(Math.floor(mins/60)).padStart(2,'0'),mm=String(mins%60).padStart(2,'0');
+  const opt=document.createElement('option');opt.value=hh+':'+mm;opt.textContent=hh+':'+mm;timeSelect.appendChild(opt);
+ }
+}
+$('service').addEventListener('change',fillTimes);
+function show(){const el=$('list');el.innerHTML='';if(!arr.length){el.textContent='Nenhum pedido ainda.';return}arr.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(a=>{const d=document.createElement('div');d.className='appointment';d.textContent=`${a.date} ${a.time} · ${a.name} · ${a.service} · R$ ${a.price},00 · ${durationFor(a.service)} min · ${a.phone}`;el.appendChild(d)})}
+$('booking').onsubmit=e=>{e.preventDefault();let [service,price]=$('service').value.split('|');let item={name:$('name').value.trim(),phone:$('phone').value.trim(),service,price,date:$('date').value,time:$('time').value};const start=item.time.split(':').reduce((h,v,i)=>h+(i===0?Number(v)*60:Number(v)),0),end=start+durationFor(item.service);
+if(arr.some(x=>{if(x.date!==item.date)return false;const s=x.time.split(':').reduce((h,v,i)=>h+(i===0?Number(v)*60:Number(v)),0),e=s+durationFor(x.service);return start<e&&s<end})){alert('Este horário conflita com outro pedido registrado neste aparelho. Escolha outro.');return}arr.push(item);localStorage.setItem(K,JSON.stringify(arr));show();const msg=`Olá Guilherme! Gostaria de solicitar um agendamento:\n\nNome: ${item.name}\nMeu WhatsApp: ${item.phone}\nServiço: ${item.service}\nValor: R$ ${item.price},00\nData: ${item.date}\nHorário: ${item.time}\n\nAguardo confirmação.`;const wa='https://wa.me/5551996052734?text='+encodeURIComponent(msg);$('notice').textContent='Pedido preparado! O WhatsApp abrirá agora. Toque em ENVIAR na conversa para encaminhar a solicitação; aguarde a confirmação do horário.';window.location.href=wa;e.target.reset();$('date').min=local};
+$('export').onclick=()=>{let rows=[['Data','Hora','Cliente','Telefone','Serviço','Preço'],...arr.map(x=>[x.date,x.time,x.name,x.phone,x.service,x.price])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='agendamentos-guilherme.csv';a.click();URL.revokeObjectURL(a.href)};show();
+</script></body></html>
